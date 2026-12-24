@@ -5,14 +5,10 @@
  "start_url": "./",
  "scope": "./",
  "id": "./",
- "display": "fullscreen",
- "display_override": [
-  "fullscreen",
-  "standalone"
- ],
+ "display": "standalone",
  "orientation": "portrait",
- "background_color": "#0B5F55",
- "theme_color": "#0B5F55",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "icons": [
   {
    "src": "ikon-192.png",

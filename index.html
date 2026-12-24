@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B5F55">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,13 +110,14 @@ const lanjut=()=>K().filter(k=>k.s1&&!k.out).length,visit=()=>K().filter(k=>k.s1
 const st=o=>{const k=S.k[o.id];if(!k||!k.s1)return[1,(o.baru?'Baru':o.km.toFixed(1)+' km'),''];if(!k.out)return[0,'Lanjutkan','w'];return tu(k)||kons(o.id).length?[2,'Done','g']:[2,k.status==='tutup'?'Toko tutup':'No Sales','']};
 const urut=()=>[...S.outs].sort((a,b)=>st(a)[0]-st(b)[0]||(b.baru?1:0)-(a.baru?1:0)||a.km-b.km);
 
-/* layar penuh: tombol hanya muncul kalau browser bisa dan app belum dipasang */
-const dipasang=()=>matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches&&!document.fullscreenElement;
-const bisaPenuh=()=>document.fullscreenEnabled&&!dipasang();
-document.addEventListener('fullscreenchange',()=>render());
+/* pasang ke layar utama HP: tombol hanya muncul selama app dibuka dari browser */
+let undang=null;
+const dipasang=()=>matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();undang=e});
+addEventListener('appinstalled',()=>{undang=null;toast('App terpasang. Tutup browser, buka dari ikon App RA.')});
 
 /* bagian layar */
-const net=()=>`<div class="chips"><button class="chip ${S.online?'':'w'}" data-a="net">${S.online?'Online'+(S.q?' · mengirim '+S.q:' · semua terkirim'):'Offline · '+S.q+' Pending'}</button><button class="chip ${S.gps?'':'b'}" data-a="gps">GPS ${S.gps?'menyala':'mati'}</button>${S.view==='home'&&bisaPenuh()?`<button class="chip" data-a="penuh">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}</div>`;
+const net=()=>`<div class="chips"><button class="chip ${S.online?'':'w'}" data-a="net">${S.online?'Online'+(S.q?' · mengirim '+S.q:' · semua terkirim'):'Offline · '+S.q+' Pending'}</button><button class="chip ${S.gps?'':'b'}" data-a="gps">GPS ${S.gps?'menyala':'mati'}</button>${S.view==='home'&&!dipasang()?'<button class="chip" data-a="pasang">Pasang app</button>':''}</div>`;
 const head=(t,s,b='home')=>`<div class="top"><button class="back" data-go="${b}" aria-label="Kembali">${ic('back')}</button><div><h1>${t}</h1>${s?`<p class="sub">${s}</p>`:''}</div></div>${S.online&&S.gps?'':net()}`;
 const pick=(a,m,f,v)=>a.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x],on=m==='m'?(v||[]).includes(k):v===k;return`<button data-${m}="${f}" data-v="${esc(k)}" class="${on?'on':''}" aria-pressed="${on}">${t}</button>`}).join('');
 const seg=(f,l,arr,v)=>{const pil=arr.length===2&&arr.map(a=>Array.isArray(a)?a[1]:a).join('').length<15;return`<div class="q ${pil?'':'col'}"><span>${l}</span><div class="${pil?'pl':'op'}" role="group" aria-label="${esc(l)}">${pick(arr,'f',f,v)}</div></div>`};
@@ -223,7 +224,7 @@ const GPSOFF='GPS harus menyala. Nyalakan lokasi HP, lalu coba lagi.';
 const A={
 net(){S.online=!S.online;toast(S.online?'Sinyal ada, data dikirim':'Mode offline, data disimpan di HP');kirim();render()},
 gps(){S.gps=!S.gps;render()},
-penuh(){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'});p?.catch(()=>toast('Browser ini tidak mengizinkan layar penuh'))},
+pasang(){if(undang){undang.prompt();undang=null;return}toast(/iPhone|iPad/.test(navigator.userAgent)?'Tekan tombol Bagikan, lalu Tambah ke Layar Utama':'Tekan titik tiga di kanan atas, lalu Tambahkan ke layar utama')},
 ulang(){if(!S.d.ul){S.d.ul=1;return render()}S=seed();cur='';render();scrollTo(0,0)},
 muat(){const d=S.d,l=Object.keys(BRG).filter(b=>n0(d[b])).map(b=>({b,n:n0(d[b]),j:S.sesi?'Tambahan':'Pagi'}));
  if(!l.length||!S.sesi&&!n0(d.sm))return toast('Isi jumlah Starmild dulu');
