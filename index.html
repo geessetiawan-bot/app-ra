@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="App RA">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo-192.png">
 <link rel="apple-touch-icon" href="logo-hp-192.png">
@@ -65,6 +66,15 @@ nav button{height:48px;border:0;background:none;font-size:12px;font-weight:700;c
 .stp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut);margin:0 0 2px}.stp i{flex:1;height:2px;background:var(--line)}.stp span{display:flex;align-items:center;gap:6px}.stp em{width:21px;height:21px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--soft)}.stp .on{color:var(--ink)}.stp .on em{background:var(--pri);color:#fff}.stp .dn em{background:var(--tint);color:var(--pri)}
 .lk{border:0;background:none;color:var(--pri);font-weight:700;font-size:14px;min-height:44px;width:100%}.add{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--pri);font-weight:800;font-size:14px;width:100%;min-height:40px}
 @media(max-width:350px){.pl button{min-width:50px;padding:0 9px}.q{gap:8px}}
+/* peta toko */
+.pt{position:relative;isolation:isolate;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#peta{height:200px;background:#E9EFED;font:inherit}.pt.besar #peta{height:min(62vh,520px)}
+.pt>button{position:absolute;z-index:1001;right:8px;top:8px;min-height:34px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--pri);font-size:12px;font-weight:700;padding:0 11px}
+.pin{width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font:800 12px/1 Manrope,sans-serif}.pin i{transform:rotate(45deg);font-style:normal}
+.w-b{background:#D92D20}.w-l{background:#E8650A}.w-s{background:#0E8A5F}.aku{width:16px;height:16px;border-radius:8px;background:#1D6FE0;border:3px solid #fff;box-shadow:0 0 0 5px rgba(29,111,224,.25)}
+.lg{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:12px;font-weight:600;color:var(--mut);padding:7px 2px 0}.lg span{display:flex;align-items:center;gap:5px}.lg i{width:10px;height:10px;border-radius:5px}.lg b{color:var(--ink)}
+.leaflet-popup-content{margin:11px 13px;font:600 13px/1.4 Manrope,sans-serif}.leaflet-popup-content b{font-size:14px}.leaflet-popup-content button{display:block;width:100%;min-height:38px;margin-top:8px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;padding:0 14px}
+.leaflet-container .leaflet-control-attribution{font-size:10px}
 /* jarak pinggir layar */
 :root{--sisi:22px;--atas:12px;--bawah:12px}
 @media(max-width:350px){:root{--sisi:16px}}
@@ -79,6 +89,7 @@ nav{padding:7px calc(var(--sisi) - 8px) calc(var(--bawah) + env(safe-area-inset-
 <body>
 <div id="shell"><main id="app"></main><nav id="tabs" aria-label="Menu utama"></nav></div>
 <div id="toast" role="status"></div>
+<script src="leaflet.js"></script>
 <script>
 {
 /* App RA V2: contoh. Alur dan aturan mengikuti App RA V1. Semua data di bawah ini data contoh. */
@@ -108,6 +119,7 @@ const keluar=b=>b==='sm'?sum(S.kons.filter(c=>c.src==='RA'),c=>c.n)+sum(K(),tu):
 const sisa=b=>bawa(b)-keluar(b),wajib=()=>keluar('sm')*HT,setor=()=>sum(S.setor,x=>x.n),cash=()=>wajib()-setor();
 const lanjut=()=>K().filter(k=>k.s1&&!k.out).length,visit=()=>K().filter(k=>k.s1).length;
 const st=o=>{const k=S.k[o.id];if(!k||!k.s1)return[1,(o.baru?'Baru':o.km.toFixed(1)+' km'),''];if(!k.out)return[0,'Lanjutkan','w'];return tu(k)||kons(o.id).length?[2,'Done','g']:[2,k.status==='tutup'?'Toko tutup':'No Sales','']};
+const tampil=()=>urut().filter(o=>(o.nama+' '+o.kel).toLowerCase().includes(S.cari.toLowerCase())&&(S.fil==='Semua'||(S.fil==='Belum')===(st(o)[0]<2)));
 const urut=()=>[...S.outs].sort((a,b)=>st(a)[0]-st(b)[0]||(b.baru?1:0)-(a.baru?1:0)||a.km-b.km);
 
 /* pasang ke layar utama HP: tombol hanya muncul selama app dibuka dari browser */
@@ -115,6 +127,23 @@ let undang=null;
 const dipasang=()=>matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();undang=e});
 addEventListener('appinstalled',()=>{undang=null;toast('App terpasang. Tutup browser, buka dari ikon App RA.')});
+
+/* peta: lokasi contoh dihitung dari jarak tiap toko */
+const AKU=[-7.8480,110.3600];
+const titik=(o,i)=>{const a=(i*137+20)*Math.PI/180,k=o.km||.08;return[AKU[0]+k*Math.cos(a)/111,AKU[1]+k*Math.sin(a)/110]};
+const petaST=(o,m)=>m==='survey'?(S.srv[o.id]?'s':'b'):['l','b','s'][st(o)[0]];
+const peta=()=>'<div class="pt"><div id="peta" role="region" aria-label="Peta toko"></div><button data-a="besar">Perbesar</button></div>';
+const legend=m=>{const n={b:0,l:0,s:0};S.outs.forEach(o=>n[petaST(o,m)]++);const x=(k,t)=>`<span><i class="w-${k}"></i>${t} <b>${n[k]}</b></span>`;return`<div class="lg">${x('b',m==='survey'?'Belum survey':'Belum visit')}${n.l?x('l','Lanjutkan'):''}${x('s',m==='survey'?'Sudah survey':'Sudah visit')}<span><i style="background:#1D6FE0"></i>Kamu</span></div>`};
+let mp=null,lap=null,tanda='';
+const gambarPeta=(m,list)=>{const el=$('#peta');if(!el||typeof L==='undefined'){if(mp){mp.remove();mp=null}return}
+ if(!mp||mp.getContainer()!==el){if(mp)mp.remove();tanda='';mp=L.map(el,{dragging:!L.Browser.mobile,scrollWheelZoom:false,zoomControl:false});mp.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mp);lap=L.layerGroup().addTo(mp)}
+ const t=m+list.map(o=>o.id+petaST(o,m)).join();if(t===tanda)return;tanda=t;lap.clearLayers();
+ L.marker(AKU,{icon:L.divIcon({className:'',html:'<div class="aku"></div>',iconSize:[16,16]}),interactive:false,keyboard:false}).addTo(lap);
+ const p=[AKU];list.forEach(o=>{const q=titik(o,S.outs.indexOf(o)),k=petaST(o,m),teks=m==='survey'?(k==='s'?'Sudah survey':'Belum survey'):st(o)[0]===1?'Belum visit · '+o.km.toFixed(1)+' km':st(o)[1];p.push(q);
+  L.marker(q,{title:o.nama,alt:o.nama,zIndexOffset:k==='s'?0:500,icon:L.divIcon({className:'',html:`<div class="pin w-${k}"><i>${k==='s'?'✓':k==='l'?'!':''}</i></div>`,iconSize:[24,24],iconAnchor:[12,29],popupAnchor:[0,-26]})}).addTo(lap)
+   .bindPopup(`<b>${esc(o.nama)}</b><br>${teks}`+(m==='survey'?(k==='s'?'':`<button data-go="isi" data-id="${o.id}">Isi survey</button>`):`<button data-go="k" data-id="${o.id}">${k==='s'?'Lihat hasil':k==='l'?'Lanjutkan':'Mulai kunjungan'}</button>`))});
+ mp.fitBounds(p,{padding:[30,30],maxZoom:16})};
 
 /* bagian layar */
 const net=()=>`<div class="chips"><button class="chip ${S.online?'':'w'}" data-a="net">${S.online?'Online'+(S.q?' · mengirim '+S.q:' · semua terkirim'):'Offline · '+S.q+' Pending'}</button><button class="chip ${S.gps?'':'b'}" data-a="gps">GPS ${S.gps?'menyala':'mati'}</button>${S.view==='home'&&!dipasang()?'<button class="chip" data-a="pasang">Pasang app</button>':''}</div>`;
@@ -149,9 +178,9 @@ open(){const s=S.sesi,d=S.d;
  num('sm','Starmild 16 (bks)',d.sm),num('sp','Sample Starmild (btg)',d.sp),num('lg','Lighter (pcs)',d.lg),
  !s&&!n0(d.sm)?hint('Isi sesuai barang yang benar-benar kamu bawa.'):'',foot('',`<button class="btn" data-a="muat">${s?'Simpan tambahan':'Buka sesi'}</button>`)]},
 
-visit(){const a=urut().filter(o=>(o.nama+' '+o.kel).toLowerCase().includes(S.cari.toLowerCase())&&(S.fil==='Semua'||(S.fil==='Belum')===(st(o)[0]<2)));
+visit(){const a=tampil();
  return[head('Visit Outlet',visit()+' dikunjungi dari '+S.outs.length+' toko'),buka()?'':note(S.sesi?'Sesi sudah closing, kunjungan dikunci.':'Open Session dulu supaya bisa mulai kunjungan.','w'),
- `<label class="lbl" for="cari">Cari toko</label><input class="inp" id="cari" data-c autocomplete="off" value="${esc(S.cari)}">`,
+ `<label class="lbl" for="cari">Cari toko</label><input class="inp" id="cari" data-c autocomplete="off" value="${esc(S.cari)}">`,peta(),legend('visit'),
  `<div class="chips mt">${['Semua','Belum','Selesai'].map(f=>`<button class="chip" style="${S.fil===f?'background:var(--pri);color:#fff':''}" data-fil="${f}">${f}</button>`).join('')}</div>`,
  a.map(o=>{const x=st(o),k=S.k[o.id];return`<button class="ol" data-go="k" data-id="${o.id}"><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)}${k&&k.s1&&isi(k.awal)?' · stok awal '+k.awal+(tu(k)?' · top up '+tu(k):''):''}</span><span class="ln">${/^NEW/.test(o.id)?'<span class="tag">NEW</span>':''}${S.srv[o.id]?'<span class="tag g">Sudah survey</span>':'<span class="tag b">Belum survey</span>'}</span></span><span class="tag ${x[2]}">${x[1]}</span></button>`}).join('')||note('Tidak ada toko yang cocok.'),
  `<button class="btn o mt" data-go="baru">${ic('plus')}Outlet Baru</button>`]},
@@ -184,7 +213,7 @@ kons(){const d=S.d,o=O(S.p.id),k=S.k[o.id],tk=n0(k.awal)+n0(k.tuA)-bks(o.id,c=>c
  d.src==='TK'?hint(sisa('sm')?'Setelah jualan, isi ulang stok toko dari stok kamu.':'Stok kamu habis, jadi stok toko tidak bisa diisi ulang. Jangan jual pakai stok toko.',sisa('sm')?'w':'b'):'',
  `<div class="card mt">${row('Konsumen bayar',rp(n0(d.n)*HK))}${row('Lighter gratis',n0(d.n)>1?(sisa('lg')?'1 pcs':'Stok habis'):'Mulai beli 2 bks')}</div>`,foot(d.er,'<button class="btn" data-a="simpanKons">Simpan konsumen</button>')]},
 
-survey(){const a=[...S.outs].sort((x,y)=>(S.srv[x.id]?1:0)-(S.srv[y.id]?1:0));return head('Survey Display','Cukup sekali per toko')+a.map(o=>`<button class="ol" ${S.srv[o.id]?'disabled':`data-go="isi" data-id="${o.id}"`}><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)} · ${S.k[o.id]?.s1?'sudah visit':'belum visit'}</span></span><span class="tag ${S.srv[o.id]?'g':'b'}">${S.srv[o.id]?'Sudah survey':'Isi survey'}</span></button>`).join('')},
+survey(){const a=[...S.outs].sort((x,y)=>(S.srv[x.id]?1:0)-(S.srv[y.id]?1:0));return[head('Survey Display','Cukup sekali per toko'),peta(),legend('survey'),'<div class="mt"></div>'+a.map(o=>`<button class="ol" ${S.srv[o.id]?'disabled':`data-go="isi" data-id="${o.id}"`}><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)} · ${S.k[o.id]?.s1?'sudah visit':'belum visit'}</span></span><span class="tag ${S.srv[o.id]?'g':'b'}">${S.srv[o.id]?'Sudah survey':'Isi survey'}</span></button>`).join('')]},
 isi(){const d=S.d,o=O(S.p.id),kp=d.komp||[];return[head('Survey Display',esc(o.nama),'survey'),seg('jenis','Jenis outlet',LIST.jenis,d.jenis),seg('dukung','Toko mau support?',yt,d.dukung),seg('lokasi','Lokasi material',LIST.lokasi,d.lokasi),seg('aSm','Biasa ambil Star Mild',LIST.ambil,d.aSm),seg('aDm','Biasa ambil Diplomat Mild',LIST.ambil,d.aDm),multi('sekitar','Lokasi sekitar toko',LIST.sekitar,d.sekitar),multi('komp','Display kompetitor',LIST.komp,d.komp),
  kp.length&&!kp.includes('Tidak ada')?text('benefit','Toko dapat apa dari kompetitor?',d.benefit,1):'',seg('sos','Toko punya sosmed?',yt,d.sos),d.sos==='Y'?text('sosA','Alamat sosmed',d.sosA):'','<h2>Foto</h2><div class="two">'+foto('f1','Foto toko',d.f1)+foto('f2','Foto display',d.f2)+'</div>',foot(d.er,'<button class="btn" data-a="simpanSrv">Simpan survey</button>')]},
 
@@ -212,6 +241,7 @@ const render=()=>{let b=V[S.view]();if(!Array.isArray(b))b=[b];const id=S.view+(
  else{const a=document.activeElement;b.forEach((h,i)=>{if(cache[i]===h)return;const el=app.children[i];if(/INPUT|TEXTAREA/.test(a.tagName)&&el.contains(a))return;el.innerHTML=h;el.className='';cache[i]=h})}
  const ch=[...app.children],q=e=>!!e?.firstElementChild?.matches('.q'),ada=ch.filter(e=>e.innerHTML);ada.forEach((e,i)=>e.className=q(e)?'gr'+(q(ada[i-1])?'':' gf')+(q(ada[i+1])?'':' gl'):'');
  $('#tabs').style.display=app.querySelector('.foot')?'none':'';
+ gambarPeta(S.view,S.view==='visit'?tampil():S.outs);
  const tb={home:'home',visit:'visit',k:'visit',kons:'visit',survey:'survey',isi:'survey',tutup:'tutup'};
  $('#tabs').innerHTML=[['home','home','Beranda'],['visit','pin','Visit'],['survey','form','Survey'],['tutup','close','Closing']].map(t=>`<button data-go="${t[0]}" class="${tb[S.view]===t[0]?'on':''}"><span>${ic(t[1])}</span>${t[2]}</button>`).join('');save()};
 const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2800)};
@@ -224,6 +254,7 @@ const GPSOFF='GPS harus menyala. Nyalakan lokasi HP, lalu coba lagi.';
 const A={
 net(){S.online=!S.online;toast(S.online?'Sinyal ada, data dikirim':'Mode offline, data disimpan di HP');kirim();render()},
 gps(){S.gps=!S.gps;render()},
+besar(b){const on=b.parentElement.classList.toggle('besar');b.textContent=on?'Kecilkan':'Perbesar';if(mp){mp.invalidateSize();on||!L.Browser.mobile?mp.dragging.enable():mp.dragging.disable();tanda='';render()}},
 pasang(){if(undang){undang.prompt();undang=null;return}toast(/iPhone|iPad/.test(navigator.userAgent)?'Tekan tombol Bagikan, lalu Tambah ke Layar Utama':'Tekan titik tiga di kanan atas, lalu Tambahkan ke layar utama')},
 ulang(){if(!S.d.ul){S.d.ul=1;return render()}S=seed();cur='';render();scrollTo(0,0)},
 muat(){const d=S.d,l=Object.keys(BRG).filter(b=>n0(d[b])).map(b=>({b,n:n0(d[b]),j:S.sesi?'Tambahan':'Pagi'}));
