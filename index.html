@@ -150,7 +150,7 @@ const gambarPeta=(m,list)=>{const el=$('#peta');if(!el||typeof L==='undefined'){
  const p=[AKU];list.forEach(o=>{const q=titik(o,S.outs.indexOf(o)),k=petaST(o,m),teks=m==='survey'?(k==='s'?'Sudah survey':'Belum survey'):st(o)[0]===1?'Belum visit · '+o.km.toFixed(1)+' km':st(o)[1];p.push(q);
   L.marker(q,{title:o.nama,alt:o.nama,zIndexOffset:k==='s'?0:500,icon:L.divIcon({className:'',html:`<div class="pin w-${k}"><i>${k==='s'?'✓':k==='l'?'!':''}</i></div>`,iconSize:[24,24],iconAnchor:[12,29],popupAnchor:[0,-26]})}).addTo(lap)
    .bindPopup(`<b>${esc(o.nama)}</b><br>${teks}<div class="pb">`+(m==='survey'?(k==='s'?'':`<button data-go="isi" data-id="${o.id}">Isi survey</button>`):`<button data-go="k" data-id="${o.id}">${k==='s'?'Lihat hasil':k==='l'?'Lanjutkan':'Mulai kunjungan'}</button>`)+`<a class="ar" ${maps(o)}>Arah</a></div>`,{minWidth:190})});
- mp.fitBounds(p,{padding:[30,30],maxZoom:16})};
+ mp.fitBounds(p,{padding:[30,30],maxZoom:16,animate:false})};
 
 /* bagian layar */
 const net=()=>`<div class="chips"><button class="chip ${S.online?'':'w'}" data-a="net">${S.online?'Online'+(S.q?' · mengirim '+S.q:' · semua terkirim'):'Offline · '+S.q+' Pending'}</button><button class="chip ${S.gps?'':'b'}" data-a="gps">GPS ${S.gps?'menyala':'mati'}</button>${S.view==='home'&&!dipasang()?'<button class="chip" data-a="pasang">Pasang app</button>':''}</div>`;
