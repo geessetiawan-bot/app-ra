@@ -138,8 +138,8 @@ addEventListener('appinstalled',()=>{undang=null;toast('App terpasang. Tutup bro
 const AKU=[-7.8480,110.3600];
 const titik=(o,i)=>{const a=(i*137+20)*Math.PI/180,k=o.km||.08;return[AKU[0]+k*Math.cos(a)/111,AKU[1]+k*Math.sin(a)/110]};
 const petaST=(o,m)=>m==='survey'?(S.srv[o.id]?'s':'b'):['l','b','s'][st(o)[0]];
-const maps=o=>{const q=titik(o,S.outs.indexOf(o));return`href="https://www.google.com/maps/dir/?api=1&destination=${q[0].toFixed(6)},${q[1].toFixed(6)}" target="_blank" rel="noopener" aria-label="Arah ke ${esc(o.nama)}"`};
-const baris=(o,h)=>`<div class="olr">${h}<a class="arah" ${maps(o)}>${ic('arah')}Arah</a></div>`;
+const maps=o=>{const q=titik(o,S.outs.indexOf(o));return`href="https://www.google.com/maps/dir/?api=1&destination=${q[0].toFixed(6)},${q[1].toFixed(6)}" target="_blank" rel="noopener" aria-label="Peta ke ${esc(o.nama)}"`};
+const baris=(o,h)=>`<div class="olr">${h}<a class="arah" ${maps(o)}>${ic('arah')}Peta</a></div>`;
 const peta=()=>'<div class="pt"><div id="peta" role="region" aria-label="Peta toko"></div><button data-a="besar">Perbesar</button></div>';
 const legend=m=>{const n={b:0,l:0,s:0};S.outs.forEach(o=>n[petaST(o,m)]++);const x=(k,t)=>`<span><i class="w-${k}"></i>${t} <b>${n[k]}</b></span>`;return`<div class="lg">${x('b',m==='survey'?'Belum survey':'Belum visit')}${n.l?x('l','Lanjutkan'):''}${x('s',m==='survey'?'Sudah survey':'Sudah visit')}<span><i style="background:#1D6FE0"></i>Kamu</span></div>`};
 let mp=null,lap=null,tanda='';
@@ -150,7 +150,7 @@ const gambarPeta=(m,list)=>{const el=$('#peta');if(!el||typeof L==='undefined'){
  L.marker(AKU,{icon:L.divIcon({className:'',html:'<div class="aku"></div>',iconSize:[16,16]}),interactive:false,keyboard:false}).addTo(lap);
  const p=[AKU];list.forEach(o=>{const q=titik(o,S.outs.indexOf(o)),k=petaST(o,m),teks=m==='survey'?(k==='s'?'Sudah survey':'Belum survey'):st(o)[0]===1?'Belum visit · '+o.km.toFixed(1)+' km':st(o)[1];p.push(q);
   L.marker(q,{title:o.nama,alt:o.nama,zIndexOffset:k==='s'?0:500,icon:L.divIcon({className:'',html:`<div class="pin w-${k}"><i>${k==='s'?'✓':k==='l'?'!':''}</i></div>`,iconSize:[24,24],iconAnchor:[12,29],popupAnchor:[0,-26]})}).addTo(lap)
-   .bindPopup(`<b>${esc(o.nama)}</b><br>${teks}<div class="pb">`+(m==='survey'?(k==='s'?'':`<button data-go="isi" data-id="${o.id}">Isi survey</button>`):`<button data-go="k" data-id="${o.id}">${k==='s'?'Lihat hasil':k==='l'?'Lanjutkan':'Mulai kunjungan'}</button>`)+`<a class="ar" ${maps(o)}>Arah</a></div>`,{minWidth:190})});
+   .bindPopup(`<b>${esc(o.nama)}</b><br>${teks}<div class="pb">`+(m==='survey'?(k==='s'?'':`<button data-go="isi" data-id="${o.id}">Isi survey</button>`):`<button data-go="k" data-id="${o.id}">${k==='s'?'Lihat hasil':k==='l'?'Lanjutkan':'Mulai kunjungan'}</button>`)+`<a class="ar" ${maps(o)}>Peta</a></div>`,{minWidth:190})});
  mp.fitBounds(p,{padding:[30,30],maxZoom:16,animate:false})};
 
 /* bagian layar */
@@ -172,7 +172,7 @@ home(){const s=S.sesi,nx=urut().find(o=>st(o)[0]<2),v=visit(),b=S.kons.length,ec
  const m=[['pin','Visit Outlet','Kunjungan','visit'],['form','Survey Display','Foto display','survey'],['shop','Outlet Baru','Tambah toko','baru'],['open','Open Session','Muat barang','open'],['cash','Deposit','Setor uang','setor'],['close','Closing','Tutup hari','tutup']];
  return`<div class="top"><div><h1>Halo, Rani</h1><p class="sub">TEAM 3 · Yogyakarta · ${tgl()}</p></div><span class="tag ${buka()?'g':'b'}">${buka()?'Session Open':'Session Close'}</span></div>${net()}
  <div class="card wal"><div><span class="sub">Uang yang harus disetor</span><b>${rp(cash())}</b><span class="sub">Stok ${sisa('sm')} bks · ${sisa('sp')} btg · ${sisa('lg')} lighter</span></div><div><button data-go="setor" class="org"><span class="ico">${ic('cash')}</span>Setor</button><button data-go="stok"><span class="ico">${ic('box')}</span>Stok</button></div></div>
- <div class="hero"><span class="sub">${hero[0]}</span><b>${hero[1]}</b><span class="sub">${hero[2]}</span>${hero[5]?'<div class="duo">':''}<button class="btn w" data-go="${hero[3]}" data-id="${hero[5]||''}">${hero[4]}</button>${hero[5]?`<a ${maps(nx)}>${ic('arah')}Arah</a></div>`:''}</div>
+ <div class="hero"><span class="sub">${hero[0]}</span><b>${hero[1]}</b><span class="sub">${hero[2]}</span>${hero[5]?'<div class="duo">':''}<button class="btn w" data-go="${hero[3]}" data-id="${hero[5]||''}">${hero[4]}</button>${hero[5]?`<a ${maps(nx)}>${ic('arah')}Peta</a></div>`:''}</div>
  <h2>Menu</h2><div class="menu">${m.map(x=>`<button data-go="${x[3]}" class="${x[3]==='tutup'?'red':''}"><span class="ico">${ic(x[0])}</span>${x[1]}<small>${x[2]}</small></button>`).join('')}</div>
  <h2>Progres hari ini</h2><div class="card">${row('Visit outlet',v+' dari '+TARGET)}<div class="bar"><i style="width:${Math.min(100,v/TARGET*100)}%"></i></div>${row('Konsumen beli',b+' dari '+TARGET)}<div class="bar"><i style="width:${Math.min(100,b/TARGET*100)}%"></i></div><div class="two"><div class="kv sub">Effective Call<b>${ec} toko</b></div><div class="kv sub">Top up ke toko<b>${sum(K(),tu)} bks</b></div></div></div>
  <h2>Top 5 outlet bulan ini</h2><div class="card">${[['Madura Sumber Rejeki',14],['Toko Bu Narti',11],['Madura Tiga Putra',9],['Toko Sinar Pagi',7],['Warung Pak Slamet',5]].map((x,i)=>row(i+1+'. '+x[0],x[1]+' bks')).join('')}</div>
