@@ -125,6 +125,7 @@ const keluar=b=>b==='sm'?sum(S.kons.filter(c=>c.src==='RA'),c=>c.n)+sum(K(),tu):
 const sisa=b=>bawa(b)-keluar(b),wajib=()=>keluar('sm')*HT,setor=()=>sum(S.setor,x=>x.n),cash=()=>wajib()-setor();
 const lanjut=()=>K().filter(k=>k.s1&&!k.out).length,visit=()=>K().filter(k=>k.s1).length;
 const st=o=>{const k=S.k[o.id];if(!k||!k.s1)return[1,(o.baru?'Baru':o.km.toFixed(1)+' km'),''];if(!k.out)return[0,'Lanjutkan','w'];return tu(k)||kons(o.id).length?[2,'Done','g']:[2,k.status==='tutup'?'Toko tutup':'No Sales','']};
+const cariSurvey=()=>S.outs.filter(o=>(o.nama+' '+o.kel).toLowerCase().includes((S.cariS||'').toLowerCase()));
 const tampil=()=>urut().filter(o=>(o.nama+' '+o.kel).toLowerCase().includes(S.cari.toLowerCase())&&(S.fil==='Semua'||(S.fil==='Belum')===(st(o)[0]<2)));
 const urut=()=>[...S.outs].sort((a,b)=>st(a)[0]-st(b)[0]||(b.baru?1:0)-(a.baru?1:0)||a.km-b.km);
 
@@ -188,7 +189,7 @@ open(){const s=S.sesi,d=S.d;
 
 visit(){const a=tampil();
  return[head('Visit Outlet',visit()+' dikunjungi dari '+S.outs.length+' toko'),buka()?'':note(S.sesi?'Sesi sudah closing, kunjungan dikunci.':'Open Session dulu supaya bisa mulai kunjungan.','w'),
- `<label class="lbl" for="cari">Cari toko</label><input class="inp" id="cari" data-c autocomplete="off" value="${esc(S.cari)}">`,peta(),legend('visit'),
+ `<label class="lbl" for="cari">Cari toko</label><input class="inp" id="cari" data-c="cari" autocomplete="off" value="${esc(S.cari)}">`,peta(),legend('visit'),
  `<div class="chips mt">${['Semua','Belum','Selesai'].map(f=>`<button class="chip" style="${S.fil===f?'background:var(--pri);color:#fff':''}" data-fil="${f}">${f}</button>`).join('')}</div>`,
  a.map(o=>{const x=st(o),k=S.k[o.id];return baris(o,`<button class="ol" data-go="k" data-id="${o.id}"><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)}${k&&k.s1&&isi(k.awal)?' · stok awal '+k.awal+(tu(k)?' · top up '+tu(k):''):''}</span><span class="ln">${/^NEW/.test(o.id)?'<span class="tag">NEW</span>':''}${S.srv[o.id]?'<span class="tag g">Sudah survey</span>':'<span class="tag b">Belum survey</span>'}</span></span><span class="tag ${x[2]}">${x[1]}</span></button>`)}).join('')||note('Tidak ada toko yang cocok.'),
  `<button class="btn o mt" data-go="baru">${ic('plus')}Outlet Baru</button>`]},
@@ -221,7 +222,7 @@ kons(){const d=S.d,o=O(S.p.id),k=S.k[o.id],tk=n0(k.awal)+n0(k.tuA)-bks(o.id,c=>c
  d.src==='TK'?hint(sisa('sm')?'Setelah jualan, isi ulang stok toko dari stok kamu.':'Stok kamu habis, jadi stok toko tidak bisa diisi ulang. Jangan jual pakai stok toko.',sisa('sm')?'w':'b'):'',
  `<div class="card mt">${row('Konsumen bayar',rp(n0(d.n)*HK))}${row('Lighter gratis',n0(d.n)>1?(sisa('lg')?'1 pcs':'Stok habis'):'Mulai beli 2 bks')}</div>`,foot(d.er,'<button class="btn" data-a="simpanKons">Simpan konsumen</button>')]},
 
-survey(){const a=[...S.outs].sort((x,y)=>(S.srv[x.id]?1:0)-(S.srv[y.id]?1:0));return[head('Survey Display','Cukup sekali per toko'),peta(),legend('survey'),'<div class="mt"></div>'+a.map(o=>baris(o,`<button class="ol" ${S.srv[o.id]?'disabled':`data-go="isi" data-id="${o.id}"`}><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)} · ${S.k[o.id]?.s1?'sudah visit':'belum visit'}</span></span><span class="tag ${S.srv[o.id]?'g':'b'}">${S.srv[o.id]?'Sudah survey':'Isi survey'}</span></button>`)).join('')]},
+survey(){const a=cariSurvey().sort((x,y)=>(S.srv[x.id]?1:0)-(S.srv[y.id]?1:0));return[head('Survey Display','Cukup sekali per toko'),`<label class="lbl" for="cariS">Cari toko</label><input class="inp" id="cariS" data-c="cariS" autocomplete="off" value="${esc(S.cariS)}">`,peta(),legend('survey'),'<div class="mt"></div>'+(a.map(o=>baris(o,`<button class="ol" ${S.srv[o.id]?'disabled':`data-go="isi" data-id="${o.id}"`}><span><b>${esc(o.nama)}</b><span class="sub">${esc(o.kel)} · ${S.k[o.id]?.s1?'sudah visit':'belum visit'}</span></span><span class="tag ${S.srv[o.id]?'g':'b'}">${S.srv[o.id]?'Sudah survey':'Isi survey'}</span></button>`)).join('')||note('Tidak ada toko yang cocok.'))]},
 isi(){const d=S.d,o=O(S.p.id),kp=d.komp||[];return[head('Survey Display',esc(o.nama),'survey'),seg('jenis','Jenis outlet',LIST.jenis,d.jenis),seg('dukung','Toko mau support?',yt,d.dukung),seg('lokasi','Lokasi material',LIST.lokasi,d.lokasi),seg('aSm','Biasa ambil Star Mild',LIST.ambil,d.aSm),seg('aDm','Biasa ambil Diplomat Mild',LIST.ambil,d.aDm),multi('sekitar','Lokasi sekitar toko',LIST.sekitar,d.sekitar),multi('komp','Display kompetitor',LIST.komp,d.komp),
  kp.length&&!kp.includes('Tidak ada')?text('benefit','Toko dapat apa dari kompetitor?',d.benefit,1):'',seg('sos','Toko punya sosmed?',yt,d.sos),d.sos==='Y'?text('sosA','Alamat sosmed',d.sosA):'','<h2>Foto</h2><div class="two">'+foto('f1','Foto toko',d.f1)+foto('f2','Foto display',d.f2)+'</div>',foot(d.er,'<button class="btn" data-a="simpanSrv">Simpan survey</button>')]},
 
@@ -249,7 +250,7 @@ const render=()=>{let b=V[S.view]();if(!Array.isArray(b))b=[b];const id=S.view+(
  else{const a=document.activeElement;b.forEach((h,i)=>{if(cache[i]===h)return;const el=app.children[i];if(/INPUT|TEXTAREA/.test(a.tagName)&&el.contains(a))return;el.innerHTML=h;el.className='';cache[i]=h})}
  const ch=[...app.children],q=e=>!!e?.firstElementChild?.matches('.q'),ada=ch.filter(e=>e.innerHTML);ada.forEach((e,i)=>e.className=q(e)?'gr'+(q(ada[i-1])?'':' gf')+(q(ada[i+1])?'':' gl'):'');
  $('#tabs').style.display=app.querySelector('.foot')?'none':'';
- gambarPeta(S.view,S.view==='visit'?tampil():S.outs);
+ gambarPeta(S.view,S.view==='visit'?tampil():cariSurvey());
  const tb={home:'home',visit:'visit',k:'visit',kons:'visit',survey:'survey',isi:'survey',tutup:'tutup'};
  $('#tabs').innerHTML=[['home','home','Beranda'],['visit','pin','Visit'],['survey','form','Survey'],['tutup','close','Closing']].map(t=>`<button data-go="${t[0]}" class="${tb[S.view]===t[0]?'on':''}"><span>${ic(t[1])}</span>${t[2]}</button>`).join('');save()};
 const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',2800)};
@@ -301,7 +302,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  const f=F();if(x.f){f[x.f]=x.v;f.er='';render()}
  else if(x.m){let a=f[x.m]||[];a=a.includes(x.v)?a.filter(v=>v!==x.v):x.v==='Tidak ada'?['Tidak ada']:[...a.filter(v=>v!=='Tidak ada'),x.v];f[x.m]=a;f.er='';render()}
  else if(x.s){f[x.s]=Math.max(0,isi(f[x.s])?+f[x.s]+ +x.v:x.v>0?1:0);f.er='';document.activeElement?.blur();render()}});
-document.addEventListener('input',e=>{const t=e.target,x=t.dataset;if(x.c!==undefined){S.cari=t.value;return render()}const f=F();if(x.i){const v=t.value.replace(/\D/g,'').slice(0,9);f[x.i]=v===''?'':+v;t.value=/^(rp|uang)$/.test(x.i)&&v?(+v).toLocaleString('id-ID'):v;f.er='';render()}else if(x.t){f[x.t]=t.value;save()}});
+document.addEventListener('input',e=>{const t=e.target,x=t.dataset;if(x.c){S[x.c]=t.value;return render()}const f=F();if(x.i){const v=t.value.replace(/\D/g,'').slice(0,9);f[x.i]=v===''?'':+v;t.value=/^(rp|uang)$/.test(x.i)&&v?(+v).toLocaleString('id-ID'):v;f.er='';render()}else if(x.t){f[x.t]=t.value;save()}});
 document.addEventListener('change',e=>{const f=e.target.dataset.p,file=e.target.files?.[0];if(!f||!file)return;const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,480/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.d[f]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);document.activeElement?.blur();render()};im.onerror=()=>toast('Foto tidak bisa dibuka, coba ambil lagi');im.src=u});
 S.d.ul=0;render();kirim();
 }
